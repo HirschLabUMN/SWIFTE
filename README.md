@@ -1,6 +1,10 @@
 
 # SWIF-TE
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Version](https://img.shields.io/badge/Version-3.5-blue.svg)
+![Platform](https://img.shields.io/badge/Platform-Linux-blue.svg)
+
 SWIF-TE (Short-read Whole-genome Insertion Finder for Transposable Elements) is a command-line bioinformatics tool designed to identify non-reference transposable element insertions (TIPs) using short-read sequencing data.
 
 SWIF-TE was developed to reduce the computational resources required for TIP detection, particularly in large and complex genomes and population-scale datasets.
@@ -18,7 +22,7 @@ Detection accuracy depends on sequencing depth, read length, alignment quality, 
 
 ## Software Version
 
-Current documented version: **SWIF-TE v3.5**
+Current version: **SWIF-TE v3.5**
 
 ## Source Code
 
@@ -66,9 +70,14 @@ Missing dependencies may need to be installed at the system level or provided in
 
 ### 1. Download SWIF-TE
 
-Clone the GitHub repository or download the repository as a ZIP archive.
+Clone the GitHub repository:
 
-Navigate to the downloaded repository directory.
+```bash
+git clone https://github.com/HirschLabUMN/SWIFTE.git
+cd SWIFTE/
+```
+
+Alternatively, download the repository as a ZIP archive from GitHub.
 
 ### 2. Installation
 
@@ -78,13 +87,13 @@ Extract the precompiled executable:
 unzip SWIFTEv35.zip
 ```
 
-Make the executable accessible:
+Navigate to the directory containing the executable, if necessary, and make the executable accessible:
 
 ```bash
 chmod +x SWIFTEv35
 ```
 
-### 3. Test the installation
+### 3. Test the Installation
 
 Run SWIF-TE without arguments:
 
@@ -133,9 +142,13 @@ SWIF-TE was developed primarily for 150-bp single-end Illumina sequencing reads.
 
 Reads as short as 100 bp may also be used, although reduced sensitivity may occur. Longer Illumina reads have not been formally evaluated.
 
-Paired-end reads can be processed as single-end reads by concatenating the two FASTQ files. When doing so, ensure that every read has a unique identifier.
+Paired-end reads can be processed as single-end reads by concatenating the two FASTQ files:
 
-See the Notes section for an example of how to rename reads.
+```bash
+cat reads_R1.fastq reads_R2.fastq > reads_combined.fastq
+```
+
+When combining paired-end reads, ensure that every read has a unique identifier. See the Notes section for an example of how to rename reads.
 
 ### 3. Trim Sequencing Reads
 
@@ -151,6 +164,8 @@ trimmomatic SE -threads 16 -phred33 \
     ILLUMINACLIP:all_illumina_adapters.fa:2:20:10 \
     LEADING:3 TRAILING:3 MINLEN:25
 ```
+
+Replace `all_illumina_adapters.fa` with the appropriate adapter sequence file for your sequencing data.
 
 ### 4. Align Reads to the Reference Genome
 
@@ -231,6 +246,8 @@ The repository also provides the `clean_SWIFTE.sh` script for post-processing SW
 
 This script updates the output header and filters predictions according to read support, with a default minimum of five supporting reads.
 
+The minimum read-support threshold should be considered in the context of sequencing depth and the desired balance between precision and sensitivity.
+
 ## Example Dataset
 
 An example dataset is provided to demonstrate SWIF-TE usage and verify that the software runs successfully.
@@ -255,6 +272,8 @@ cd ..
 ```bash
 sort -k1,1V -k5,5n genomic.sam.inserts.txt
 ```
+
+Use the output filename and location reported by SWIF-TE if they differ from the example above.
 
 ### 4. Expected Insertion Positions
 
@@ -308,23 +327,41 @@ awk 'NR % 4 == 1 {print "@read_" ++n; next}
 
 Perform read renaming before alignment to ensure consistent identifiers between the genome-aligned and TE-aligned SAM files.
 
-### Limitations
+When combining paired-end reads, rename reads after concatenation to ensure that identifiers are unique across both read sets.
+
+## Limitations
 
 - SWIF-TE was primarily developed for single-end Illumina short-read data.
 - Paired-end reads can be processed as independent single-end reads, but paired-end relationships are not explicitly utilized.
 - Detection accuracy is influenced by sequencing depth, read length, alignment quality, and TE library completeness.
 - Repetitive genomic regions may introduce ambiguity in insertion position and TE identity.
+- Parameter selection can influence the balance between precision and sensitivity.
 - Predicted TE insertions represent candidate insertion events and may require additional validation.
 
 SWIF-TE prioritizes computational efficiency, and users should consider the trade-offs between runtime, memory usage, precision, and sensitivity when selecting a TIP detection tool.
 
 ## License
 
-Licensing information is pending confirmation by the software authors and applicable copyright holders.
+SWIF-TE is distributed under the [MIT License](LICENSE).
+
+The MIT License permits the use, modification, and redistribution of the software, including commercial use, provided that the original copyright and license notices are retained.
+
+SWIF-TE is provided "as is", without warranty of any kind. See the [LICENSE](LICENSE) file for the full license text and applicable terms.
+
+### Third-Party Dependencies
+
+Third-party software and runtime libraries are subject to their respective licenses.
+
+- **libunwind:** A runtime library that may be required to execute the precompiled SWIF-TE application. See the [libunwind project](https://github.com/libunwind/libunwind) for licensing information.
+- **Xojo:** The programming language and development environment used to develop SWIF-TE. The Xojo development environment and associated runtime libraries are subject to their applicable licensing and redistribution terms.
+- **Bowtie2:** Used to generate input alignments and distributed independently under its own license.
+- **Trimmomatic:** An optional read-processing tool distributed independently under its own license.
+
+The SWIF-TE MIT License does not supersede the licensing terms of third-party software or libraries.
 
 ## Support and Feedback
 
-For questions, bug reports, or feature requests, please submit an issue through the GitHub repository.
+For questions, bug reports, or feature requests, please submit an issue through the [GitHub Issues page](https://github.com/HirschLabUMN/SWIFTE/issues).
 
 Alternatively, contact Claire Menard at menar060@umn.edu.
 
@@ -340,7 +377,7 @@ When reporting an issue, please include:
 
 SWIF-TE was developed through a collaborative effort involving software development, algorithm design, benchmarking, and biological evaluation.
 
-- **Adrian Platts:** Software development and implementation.
-- **Claire Menard:** Software benchmarking, performance evaluation, and manuscript preparation.
+- **Adrian Platts:** Software development and algorithm implementation.
+- **Claire Menard:** Software benchmarking, performance evaluation, biological analysis, and manuscript preparation.
 
 We thank Nathan Catlin and all other collaborators who contributed to the development, testing, and evaluation of SWIF-TE.
