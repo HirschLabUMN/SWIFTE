@@ -1,148 +1,346 @@
+
 # SWIF-TE
 
-SWIF-TE (Short-read Whole-genome Insertion Finder for Transposable Elements) is a powerful tool designed to identify transposable element insertions (TIPs) using short-read data.
-<img src="SWIF-TE_final.png" alt="Example Image">
+SWIF-TE (Short-read Whole-genome Insertion Finder for Transposable Elements) is a command-line bioinformatics tool designed to identify non-reference transposable element insertions (TIPs) using short-read sequencing data.
+
+SWIF-TE was developed to reduce the computational resources required for TIP detection, particularly in large and complex genomes and population-scale datasets.
+
+<img src="SWIF-TE_final.png" alt="Overview of the SWIF-TE workflow">
+
 ## Features
 
--   **Memory Efficiency**: SWIF-TE works by loading in small chunks of sequence from a SAM file at a time, becoming much more memory efficient than other tools.
--   **Flexibility**: Customize SWIF-TE to suit your species by including a soft-clipping cutoff (default is 40 for 150-bp reads).
--   **Speed**: Experience lightning-fast performance, even with large, complex genomes. Easy to scale to tens or hundreds of individuals.
+- **Memory efficiency:** SWIF-TE processes SAM files in small chunks to reduce memory requirements.
+- **Computational efficiency:** SWIF-TE is designed for rapid detection of candidate TE insertions, facilitating analysis across large numbers of individuals.
+- **Adjustable parameters:** Users can modify alignment length thresholds to accommodate different sequencing read lengths and datasets.
+- **Reference-based detection:** SWIF-TE uses alignments against a reference genome and a TE sequence library to identify candidate non-reference TE insertions.
+
+Detection accuracy depends on sequencing depth, read length, alignment quality, TE library composition, and parameter selection. Predicted insertions should be considered candidates for downstream analysis and validation.
+
+## Software Version
+
+Current documented version: **SWIF-TE v3.5**
+
+## Source Code
+
+SWIF-TE was developed using the Xojo programming language and development environment.
+
+The original source code is available in Xojo's human-readable XML project format:
+
+- [SWIFTE3.5.xojo_xml_project](SWIFTE3.5.xojo_xml_project)
+
+The project file can be inspected using a text editor or opened in a compatible Xojo development environment for modification and compilation.
+
+The precompiled Linux executable is also provided for users who wish to run SWIF-TE without compiling the source code.
+
+Xojo is not required to run the precompiled executable.
+
+## Software Requirements
+
+- Linux operating system
+- Bowtie2 for sequence alignment
+- A reference genome in FASTA format
+- A TE sequence library in FASTA format
+- Short-read sequencing data in FASTQ format
+- Standard Unix command-line utilities
+- Trimmomatic or an equivalent read-trimming tool (recommended)
+
+### Shared Library Dependencies
+
+SWIF-TE may require shared libraries, including `libunwind`, depending on the operating system and system configuration.
+
+On Ubuntu or Debian-based systems, the runtime dependency can typically be installed using:
+
+```bash
+sudo apt-get install libunwind8
+```
+
+To identify missing shared library dependencies, run:
+
+```bash
+ldd SWIFTEv35
+```
+
+Missing dependencies may need to be installed at the system level or provided in the SWIF-TE library directory.
 
 ## Getting Started
 
-To begin using SWIF-TE, follow these simple steps:
+### 1. Download SWIF-TE
 
-1.  **Download**: Clone this repository.
-    -   `git clone <link>`
+Clone the GitHub repository or download the repository as a ZIP archive.
 
-    -   `cd SWIFTEv35/`
-2.  **Installation**: Follow the installation instructions provided on the website to install SWIF-TE on your system.
+Navigate to the downloaded repository directory.
 
-    -   `unzip SWIFTEv35.zip`
+### 2. Installation
 
-    -   `chmod +x SWIFTEv35`
+Extract the precompiled executable:
 
-3.  **Test if it works**: Once installed, launch SWIF-TE to start exploring its features and capabilities.
+```bash
+unzip SWIFTEv35.zip
+```
 
-    -   `./SWIFTEv35`
+Make the executable accessible:
 
-        -   If you get a shared library error, could you execute the command below and send me the output so I can see what libraries need adding the following.
+```bash
+chmod +x SWIFTEv35
+```
 
-            -   `ldd SWIFTEv35`
+### 3. Test the installation
 
-        -   Generally missing shared libraries (.so) just need to be dropped into the SWIFTE Libs folder (or installed at the system level).
+Run SWIF-TE without arguments:
+
+```bash
+./SWIFTEv35
+```
+
+If a shared library error occurs, run:
+
+```bash
+ldd SWIFTEv35
+```
+
+If the issue persists, submit a GitHub issue and include the output of this command, along with your operating system and SWIF-TE version.
 
 ## Usage
 
-### Data Prep
+### Data Preparation
 
--   **Genome**
-    -   The reference genome and a repeat library (which can be generated with repeatModeler) for the reference need to be indexed. Our aligner of choice is bowtie2. Others may work, but have not been tested.
-        -   build genome index
-            -   `bowtie2-build Thal_genome.fa Thal`
-        -   build repeat database index
-            -   `bowtie2-build athaTEref_RU.lib Rep`
--   **Reads**
-    -   SWIF-TE has been built for 1x150nt Illumnia reads. It will work down to 1x100nt reads but will lose sensitivity. We haven't tested longer Illumnia reads but those should also work. If you have paired-end reads, you can concatenate both ends to a single-end file but need to make sure the read names are different (\*see notes).
--   **Trimming**
-    -   Reads need to be trimmed. We chose trimmomatic, but any should work.
-        -   `PE -threads 16 -phred33 ILLUMINACLIP:all_illumina_adapters.fa:2:20:10 LEADING:3 TRAILING:3 MINLEN:25 reads.fastq input.fastq`
--   **Aligning to genome**
-    -   If the reads are up to 3% diverged from the reference, the command below should work. If there is more divergence, change ---local to --very-sensitivite-local. Assuming 4 threads and reads are named reads.fastq
-        -   `bowtie2 -p 4 -x Thal -U reads.fastq -S genomic.sam --local`
--   Aligning to the repeat database
-    -   If the reads are up to 3% diverged from the reference, the command below should work. If there is more divergence, change ---local to --very-sensitivite-local. Assuming 4 threads and reads are named reads.fastq
-        -   `bowtie2 -p 4 -x Rep -U reads.fastq -S rpt.sam --local`
+SWIF-TE requires two SAM files generated from the same set of sequencing reads:
 
-### Running SWIF-TE
+1. Reads aligned to the reference genome.
+2. Reads aligned to a TE sequence library.
 
-`./SWIFTEv35 genomic.sam rpt.sam`
+Bowtie2 was used for alignment during SWIF-TE development and benchmarking. Other aligners may be compatible but have not been formally evaluated.
 
--   Can also define the soft-clip threshold (default is 40). Here is an example:
+### 1. Index the Reference Genome and TE Library
 
-    -   `./SWIFTEv35 genomic.sam rpt.sam 40,40`
+Build the reference genome index:
 
-**Output**
+```bash
+bowtie2-build Thal_genome.fa Thal
+```
 
--   The output file name will be reported if the process completes successfully. The output consists of the following columns:
+Build the TE library index:
 
-| chr/Scaffold                                                           | Raw_pos                                         | TE_ID                                                               | Align_info                                                    | Final_position                                                | TE_ID_score                                                                                                                                   |
-|------------|------------|------------|------------|------------|------------|
-| Name of the reference genome scaffold where the TE insert is predicted | Raw alignment location of the read (do not use) | The ID of the TE that has been inserted (comes from the TE library) | A combination of cigar strings for alignments and strand info | The 1-based position of the TE insert in the reference genome | A score that can be used to prioritize the identification of the TE if different reads disagree on the TE identification at the same location |
+```bash
+bowtie2-build athaTEref_RU.lib Rep
+```
 
-: Table: Example output of SWIF-TE
+A species-specific TE library can be generated using RepeatModeler or obtained from an existing curated TE database.
 
--   The raw output data can be best viewed in genome order:
+### 2. Prepare Sequencing Reads
 
-    -   `sort -k1V,1 -k5,5n <output_file_name>`
-    -   Best practice: run ./clean_SWIFTE.sh to update header with necessary info, filter for read count support (default is 5)
+SWIF-TE was developed primarily for 150-bp single-end Illumina sequencing reads.
 
-**Example data**
+Reads as short as 100 bp may also be used, although reduced sensitivity may occur. Longer Illumina reads have not been formally evaluated.
 
-1.  Access example data files:
+Paired-end reads can be processed as single-end reads by concatenating the two FASTQ files. When doing so, ensure that every read has a unique identifier.
 
-    1.  `cd example_data/`
-    2.  `gunzip rpt.sam.gz`
-    3.  `gunzip genomic.sam.gz`
-    4.  'cd ..'
+See the Notes section for an example of how to rename reads.
 
-2.  Run SWIF-TE with these files to make sure it's working correctly.
+### 3. Trim Sequencing Reads
 
-    1.  `./SWIFTEv35 example_data/genomic.sam example_data/rpt.sam`
-    2.  `sort -k1,1 -k2,2n genomic.sam.inserts.txt`
+Adapter and quality trimming is recommended before alignment.
 
-3.  Expected output:
+Trimmomatic was used during SWIF-TE development, although other trimming tools may also be used.
 
-    | Position | TE        |
-    |----------|-----------|
-    | 1000000  | TNAT1A    |
-    | 2000000  | AT9NMU1   |
-    | 3000000  | ATLINE1A  |
-    | 4000000  | ATENSPM8  |
-    | 5000000  | ATENSPM9  |
-    | 6000000  | ATENSPM4  |
-    | 7000000  | ATENSPM5  |
-    | 8000000  | ATENSPM6  |
-    | 9000000  | ATENSPM7  |
-    | 10000000 | ATENSPM1  |
-    | 11000000 | ATENSPM2  |
-    | 12000000 | ATENSPM3  |
-    | 13000000 | VANDAL20  |
-    | 14000000 | ATTIRX1D  |
-    | 15000000 | ATTIRX1C  |
-    | 16000000 | ATHILA    |
-    | 17000000 | ATCOPIA28 |
-    | 18000000 | ATCOPIA29 |
-    | 19000000 | ATCOPIA26 |
-    | 20000000 | ATCOPIA27 |
-    | 21000000 | ATCOPIA24 |
-    | 22000000 | ATCOPIA25 |
-    | 23000000 | ATCOPIA22 |
-    | 24000000 | ATCOPIA23 |
-    | 25000000 | ATCOPIA20 |
-    | 26000000 | ATCOPIA21 |
-    | 27000000 | VANDALNX1 |
-    | 28000000 | ATHPOGO   |
-    | 29000000 | VANDAL17  |
+Example for single-end reads:
 
-    : Expected reference position of TE inserts in the read data.
+```bash
+trimmomatic SE -threads 16 -phred33 \
+    reads.fastq reads_trimmed.fastq \
+    ILLUMINACLIP:all_illumina_adapters.fa:2:20:10 \
+    LEADING:3 TRAILING:3 MINLEN:25
+```
 
-### Notes
+### 4. Align Reads to the Reference Genome
 
--   You can rename reads to be guaranteed unique names with something like:
+Align the sequencing reads to the indexed reference genome using Bowtie2 in local alignment mode:
 
-    -   `awk {if(NR % 4 == 1) {print "\@" NR};if(NR % 4 == 2){print \$1};if(NR % 4 ==3){print"+" };if(NR % 4 == 0){print\$1}} input.fastq > input_renamed.fastq`
+```bash
+bowtie2 -p 4 \
+    -x Thal \
+    -U reads_trimmed.fastq \
+    -S genomic.sam \
+    --local
+```
 
-## Support
+For more divergent sequences, the `--very-sensitive-local` alignment preset may be considered.
 
-If you encounter any issues or have questions about SWIF-TE, please email (menar060@umn.edu) or submit a Github ticket!
+### 5. Align Reads to the TE Library
 
-## Feedback
+Align the same sequencing reads to the indexed TE library:
 
-We value your feedback! Help us improve SWIF-TE by sharing your thoughts and suggestions with us. Send your feedback to menar060@umn.edu.
-## Collaborators
+```bash
+bowtie2 -p 4 \
+    -x Rep \
+    -U reads_trimmed.fastq \
+    -S rpt.sam \
+    --local
+```
 
-Thank you to everyone who helped write, develop and benchmark SWIF-TE. Special thanks to Adrian Platts and Nathan Catlin at MSU.
+Ensure that the same read identifiers are retained in both SAM files.
 
+## Running SWIF-TE
 
-------------------------------------------------------------------------
+Run SWIF-TE using the genome-aligned and TE-aligned SAM files:
+
+```bash
+./SWIFTEv35 genomic.sam rpt.sam
+```
+
+### Adjustable Parameters
+
+SWIF-TE accepts two user-defined alignment length thresholds.
+
+The default values are 40 bp and 40 bp.
+
+To explicitly specify these values, run:
+
+```bash
+./SWIFTEv35 genomic.sam rpt.sam 40,40
+```
+
+These thresholds can be adjusted according to sequencing read length and dataset characteristics.
+
+Parameter selection may affect both precision and sensitivity. Users are encouraged to evaluate parameter settings appropriate for their datasets.
+
+## Output
+
+Upon successful completion, SWIF-TE reports the name of the output file containing candidate TE insertion predictions.
+
+The output is a tab-delimited file containing the following columns:
+
+| Column | Description |
+| --- | --- |
+| chr/Scaffold | Reference genome chromosome or scaffold containing the predicted insertion. |
+| Raw_pos | Raw alignment position of the supporting read. This should not be used as the final insertion coordinate. |
+| TE_ID | Identifier of the candidate TE, obtained from the supplied TE library. |
+| Align_info | Alignment information, including CIGAR strings and strand information. |
+| Final_position | Predicted 1-based insertion position in the reference genome. |
+| TE_ID_score | Score used to prioritize candidate TE identities when supporting reads disagree on TE identity at the same genomic position. |
+
+### Sorting and Filtering Output
+
+The raw output can be sorted by chromosome and predicted insertion position:
+
+```bash
+sort -k1,1V -k5,5n genomic.sam.inserts.txt
+```
+
+The repository also provides the `clean_SWIFTE.sh` script for post-processing SWIF-TE predictions.
+
+This script updates the output header and filters predictions according to read support, with a default minimum of five supporting reads.
+
+## Example Dataset
+
+An example dataset is provided to demonstrate SWIF-TE usage and verify that the software runs successfully.
+
+### 1. Prepare the Example Data
+
+```bash
+cd example_data/
+gunzip rpt.sam.gz
+gunzip genomic.sam.gz
+cd ..
+```
+
+### 2. Run SWIF-TE
+
+```bash
+./SWIFTEv35 example_data/genomic.sam example_data/rpt.sam
+```
+
+### 3. Sort the Output
+
+```bash
+sort -k1,1V -k5,5n genomic.sam.inserts.txt
+```
+
+### 4. Expected Insertion Positions
+
+The example dataset contains TE insertions at the following reference positions:
+
+| Position | TE |
+| --- | --- |
+| 1000000 | TNAT1A |
+| 2000000 | AT9NMU1 |
+| 3000000 | ATLINE1A |
+| 4000000 | ATENSPM8 |
+| 5000000 | ATENSPM9 |
+| 6000000 | ATENSPM4 |
+| 7000000 | ATENSPM5 |
+| 8000000 | ATENSPM6 |
+| 9000000 | ATENSPM7 |
+| 10000000 | ATENSPM1 |
+| 11000000 | ATENSPM2 |
+| 12000000 | ATENSPM3 |
+| 13000000 | VANDAL20 |
+| 14000000 | ATTIRX1D |
+| 15000000 | ATTIRX1C |
+| 16000000 | ATHILA |
+| 17000000 | ATCOPIA28 |
+| 18000000 | ATCOPIA29 |
+| 19000000 | ATCOPIA26 |
+| 20000000 | ATCOPIA27 |
+| 21000000 | ATCOPIA24 |
+| 22000000 | ATCOPIA25 |
+| 23000000 | ATCOPIA22 |
+| 24000000 | ATCOPIA23 |
+| 25000000 | ATCOPIA20 |
+| 26000000 | ATCOPIA21 |
+| 27000000 | VANDALNX1 |
+| 28000000 | ATHPOGO |
+| 29000000 | VANDAL17 |
+
+## Notes
+
+### Unique Read Identifiers
+
+SWIF-TE uses read identifiers to associate genome and TE alignments. Therefore, each sequencing read must have a unique identifier.
+
+If necessary, FASTQ read identifiers can be renamed using the following command:
+
+```bash
+awk 'NR % 4 == 1 {print "@read_" ++n; next}
+     NR % 4 == 3 {print "+"; next}
+     {print}' input.fastq > input_renamed.fastq
+```
+
+Perform read renaming before alignment to ensure consistent identifiers between the genome-aligned and TE-aligned SAM files.
+
+### Limitations
+
+- SWIF-TE was primarily developed for single-end Illumina short-read data.
+- Paired-end reads can be processed as independent single-end reads, but paired-end relationships are not explicitly utilized.
+- Detection accuracy is influenced by sequencing depth, read length, alignment quality, and TE library completeness.
+- Repetitive genomic regions may introduce ambiguity in insertion position and TE identity.
+- Predicted TE insertions represent candidate insertion events and may require additional validation.
+
+SWIF-TE prioritizes computational efficiency, and users should consider the trade-offs between runtime, memory usage, precision, and sensitivity when selecting a TIP detection tool.
+
+## License
+
+Licensing information is pending confirmation by the software authors and applicable copyright holders.
+
+## Support and Feedback
+
+For questions, bug reports, or feature requests, please submit an issue through the GitHub repository.
+
+Alternatively, contact Claire Menard at menar060@umn.edu.
+
+When reporting an issue, please include:
+
+- SWIF-TE version
+- Operating system
+- Command used
+- Relevant error messages
+- Input file characteristics
+
+## Development and Contributors
+
+SWIF-TE was developed through a collaborative effort involving software development, algorithm design, benchmarking, and biological evaluation.
+
+- **Adrian Platts:** Software development and implementation.
+- **Claire Menard:** Software benchmarking, performance evaluation, and manuscript preparation.
+
+We thank Nathan Catlin and all other collaborators who contributed to the development, testing, and evaluation of SWIF-TE.
