@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RBProject version="2019r2" FormatVersion="2" MinIDEVersion="20190200">
+<block type="Project" ID="0">
+ <ProjectSavedInVers>2019.02</ProjectSavedInVers>
+ <IDEVersion>20190200</IDEVersion>
+ <MajorVersion>3</MajorVersion>
+ <MinorVersion>5</MinorVersion>
+ <SubVersion>0</SubVersion>
+ <Release>2</Release>
+ <NonRelease>0</NonRelease>
+ <Region></Region>
+ <ShortVersion></ShortVersion>
+ <LongVersion></LongVersion>
+ <InfoVersion></InfoVersion>
+ <AutoIncVersion>0</AutoIncVersion>
+ <DefaultViewID>0</DefaultViewID>
+ <ProjectType>1</ProjectType>
+ <DefaultLanguage>0</DefaultLanguage>
+ <CurrentLanguage>0</CurrentLanguage>
+ <DefaultEncoding>0</DefaultEncoding>
+ <BuildFlags>384</BuildFlags>
+ <UseBuildsFolder>1</UseBuildsFolder>
+ <WebApp>0</WebApp>
+ <Icon>
+ </Icon>
+ <MacCreator></MacCreator>
+ <BuildCarbonMachOName>MiazeFinder</BuildCarbonMachOName>
+ <BundleIdentifier>com.adrianplatts.miazefinder</BundleIdentifier>
+ <WinMDICaption></WinMDICaption>
+ <BuildWinName>MiazeFinder.exe</BuildWinName>
+ <BuildWinMDI>0</BuildWinMDI>
+ <BuildWinCompanyName>AdrianPlatts</BuildWinCompanyName>
+ <BuildWinProductName></BuildWinProductName>
+ <BuildWinInternalName></BuildWinInternalName>
+ <BuildWinFileDescription></BuildWinFileDescription>
+ <UseGDIPlus>0</UseGDIPlus>
+ <BuildLinuxX86Name>SWIFTEv35</BuildLinuxX86Name>
+ <DebuggerCommandLine></DebuggerCommandLine>
+ <LinuxArchitecture>1</LinuxArchitecture>
+ <MacArchitecture>1</MacArchitecture>
+ <OptimizationLevel>4</OptimizationLevel>
+ <CopyWindowsRedist>0</CopyWindowsRedist>
+ <WindowsVersions>{35138b9a-5d96-4fbd-8e2d-a2440225f93a}|{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}|{1f676c76-80e1-4239-95bb-83d0f6d0da78}|{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}</WindowsVersions>
+ <WindowsRunAs>0</WindowsRunAs>
+</block>
+<block type="Module" ID="1821032447">
+ <ObjName>App</ObjName>
+ <ObjContainerID>0</ObjContainerID>
+ <IsClass>1</IsClass>
+ <Superclass>ConsoleApplication</Superclass>
+ <ItemFlags>1</ItemFlags>
+ <IsInterface>0</IsInterface>
+ <IsApplicationObject>1</IsApplicationObject>
+ <Compatibility></Compatibility>
+ <HookInstance>
+  <ItemName>Run</ItemName>
+  <Compatibility></Compatibility>
+  <Visible>1</Visible>
+  <PartID>672163839</PartID>
+  <ItemSource>
+   <TextEncoding>134217984</TextEncoding>
+   <SourceLine>Function Run(args() as String) As Integer</SourceLine>
+   <SourceLine>'version 3.5</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>dim f,g as FolderItem</SourceLine>
+   <SourceLine>dim s as TextInputStream</SourceLine>
+   <SourceLine>dim t as TextOutputStream</SourceLine>
+   <SourceLine>dim a,c,b1,b,ax,az,aa,ed,f1,f3,f7,mt,ar(0),ts as string</SourceLine>
+   <SourceLine>dim x,z,m,n,nd(0),ss,st(0),nm,mq,ps,t9,t10,rt,lf,nd2,ln,aa1,bb1,myoff,ws1,ssaa,vl,L1,L2,art,arc as integer</SourceLine>
+   <SourceLine>dim ch(0),pos(0),cig(0),cgs(0),cc as string</SourceLine>
+   <SourceLine>dim d1 as dictionary</SourceLine>
+   <SourceLine>dim re As New RegEx</SourceLine>
+   <SourceLine>dim bs as BinaryStream</SourceLine>
+   <SourceLine>dim d as date</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>#Pragma DisableBoundsChecking</SourceLine>
+   <SourceLine>#pragma DisableBackgroundTasks</SourceLine>
+   <SourceLine>#pragma NilObjectChecking false</SourceLine>
+   <SourceLine>#Pragma StackOverflowChecking False</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>ws1=0</SourceLine>
+   <SourceLine>d1=new dictionary</SourceLine>
+   <SourceLine>L1=40</SourceLine>
+   <SourceLine>L2=40</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>if ubound(args)&lt;2 or ubound(args)&gt;3 or args(1)="-h" or args(1)="--help" then</SourceLine>
+   <SourceLine>print "SWIF-TE v.3.5"</SourceLine>
+   <SourceLine>print "Usage:  ./SWIFTEv35 alignment_to_genome.sam alignment_to_TEmodels.sam [L1,L2]"</SourceLine>
+   <SourceLine>print "L1 and L2 are optional parameters and indicate the minimum acceptable alignment length into genomic and TE databases respectively"</SourceLine>
+   <SourceLine>exit</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>VL=5 </SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>f=GetFolderItem(args(1))</SourceLine>
+   <SourceLine>if not(f.exists) then</SourceLine>
+   <SourceLine>print "Could not open genome alignment file.  Please don't use soft links"</SourceLine>
+   <SourceLine>exit</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>bs=f.OpenAsBinaryFile(false)</SourceLine>
+   <SourceLine>if bs=Nil then </SourceLine>
+   <SourceLine>print "Could not read from genome alignment file - the file can be found but can't be opened"</SourceLine>
+   <SourceLine>exit</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>g=GetFolderItem(f.name+".inserts.txt") </SourceLine>
+   <SourceLine>if g.Exists then</SourceLine>
+   <SourceLine>d=new date</SourceLine>
+   <SourceLine>a=format(d.TotalSeconds,"#")</SourceLine>
+   <SourceLine>print "Output file with default name exists, changing output name to: "+f.name+"."+a+".inserts.txt"</SourceLine>
+   <SourceLine>g=GetFolderItem(f.name+"."+a+".inserts.txt")</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>t=TextOutputStream.create(g)</SourceLine>
+   <SourceLine>if g=nil then </SourceLine>
+   <SourceLine>print "Could not open output file for writing.  Check write permissions in the output location: "+g.nativepath</SourceLine>
+   <SourceLine>exit</SourceLine>
+   <SourceLine>end if </SourceLine>
+   <SourceLine>t.WriteLine " #"+args(1)+" "+args(2)</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>if ubound(args)=3 then</SourceLine>
+   <SourceLine>L1=val(nthfieldb(args(3),",",1))</SourceLine>
+   <SourceLine>L2=val(nthfieldb(args(3),",",2))</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>if L1=0 or L2=0 then </SourceLine>
+   <SourceLine>print "Optional L1 and L2 arguments should not be zero and should be entered, for example, as 40,30"</SourceLine>
+   <SourceLine>exit</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>re.SearchPattern = "[DSIM]" </SourceLine>
+   <SourceLine>re.ReplacementPattern = "@$&amp;_"</SourceLine>
+   <SourceLine>re.Options.ReplaceAllMatches = True</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>ts = bs.Read(2097152, nil)</SourceLine>
+   <SourceLine>ar=ts.splitb(chr(10))</SourceLine>
+   <SourceLine>art=UBound(ar)-1</SourceLine>
+   <SourceLine>arc=0</SourceLine>
+   <SourceLine>if ubound(ar)&gt;0 then</SourceLine>
+   <SourceLine>if instrb(ar(1),chr(11))&lt;&gt;0 or instrb(ar(1),chr(13))&lt;&gt;0 then</SourceLine>
+   <SourceLine>print "Warning, this doesn't look like a unix \n (LF) terminated file.  This could create problems."</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>else</SourceLine>
+   <SourceLine>if instrb(ar(0),chr(11))&lt;&gt;0 or instrb(ar(0),chr(13))&lt;&gt;0 then</SourceLine>
+   <SourceLine>print "Warning, this doesn't look like a unix \n (LF) terminated file.  This could create problems."</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>while true</SourceLine>
+   <SourceLine>aa=ar(arc)</SourceLine>
+   <SourceLine>if leftb(aa,1)&lt;&gt;"@" then exit</SourceLine>
+   <SourceLine>arc=arc+1</SourceLine>
+   <SourceLine>if arc&gt;art then</SourceLine>
+   <SourceLine>if bs.EOF then exit</SourceLine>
+   <SourceLine>b=ar(art+1)</SourceLine>
+   <SourceLine>redim ar(-1)</SourceLine>
+   <SourceLine>ts = bs.Read(2097152, nil )</SourceLine>
+   <SourceLine>ar=ts.splitb(chr(10))</SourceLine>
+   <SourceLine>ar(0)=b+ar(0)</SourceLine>
+   <SourceLine>art=UBound(ar)-1</SourceLine>
+   <SourceLine>arc=0</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>wend</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>while true</SourceLine>
+   <SourceLine>a=aa</SourceLine>
+   <SourceLine>arc=arc+1</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>if arc&gt;art then</SourceLine>
+   <SourceLine>if bs.EOF then exit</SourceLine>
+   <SourceLine>b=ar(art+1)</SourceLine>
+   <SourceLine>redim ar(-1)</SourceLine>
+   <SourceLine>ts = bs.Read(2097152, nil )</SourceLine>
+   <SourceLine>ar=ts.splitb(chr(10))</SourceLine>
+   <SourceLine>ar(0)=b+ar(0)</SourceLine>
+   <SourceLine>art=UBound(ar)-1</SourceLine>
+   <SourceLine>arc=0</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>aa=ar(arc)</SourceLine>
+   <SourceLine>f3=nthfieldb(a,chr(9),3)</SourceLine>
+   <SourceLine>if f3&lt;&gt;"*" then</SourceLine>
+   <SourceLine>ed=nthfieldb(a,chr(9),6)</SourceLine>
+   <SourceLine>if instrb(ed,"S")=0 then continue </SourceLine>
+   <SourceLine>f7=nthfieldb(a,chr(9),7)</SourceLine>
+   <SourceLine>if f7&lt;&gt;"*" then </SourceLine>
+   <SourceLine>if f7&lt;&gt;"=" then continue</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>if val(nthfieldb(a,chr(9),5))&lt;4 then continue</SourceLine>
+   <SourceLine>redim cgs(-1)</SourceLine>
+   <SourceLine>ln=lenb(nthfieldb(a,chr(9),10))/2</SourceLine>
+   <SourceLine>b1=re.Replace(ed)</SourceLine>
+   <SourceLine>cgs=b1.splitb("_")</SourceLine>
+   <SourceLine>m=0</SourceLine>
+   <SourceLine>n=UBound(cgs)-1</SourceLine>
+   <SourceLine>nm=n-1</SourceLine>
+   <SourceLine>lf=0</SourceLine>
+   <SourceLine>rt=0</SourceLine>
+   <SourceLine>ss=0</SourceLine>
+   <SourceLine>az=cgs(0)</SourceLine>
+   <SourceLine>ax=right(az,1)</SourceLine>
+   <SourceLine>t9=val(az)</SourceLine>
+   <SourceLine>t10=t9</SourceLine>
+   <SourceLine>if ax="M" then </SourceLine>
+   <SourceLine>m=t9</SourceLine>
+   <SourceLine>lf=lf+m</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>if ax="S" then </SourceLine>
+   <SourceLine>ss=t9</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>ps=t9</SourceLine>
+   <SourceLine>for x=1 to nm</SourceLine>
+   <SourceLine>az=cgs(x)</SourceLine>
+   <SourceLine>c=right(az,1)</SourceLine>
+   <SourceLine>t9=val(az)</SourceLine>
+   <SourceLine>if c="S" then </SourceLine>
+   <SourceLine>ss=ss+t9</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>if c="M" then </SourceLine>
+   <SourceLine>m=m+t9</SourceLine>
+   <SourceLine>aa1=ps+t9</SourceLine>
+   <SourceLine>bb1=max(0,aa1-ln)</SourceLine>
+   <SourceLine>rt=rt+bb1</SourceLine>
+   <SourceLine>lf=lf+max(0,t9-bb1)</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>ps=ps+t9</SourceLine>
+   <SourceLine>next</SourceLine>
+   <SourceLine>az=cgs(x)</SourceLine>
+   <SourceLine>t9=val(az)</SourceLine>
+   <SourceLine>c=right(az,1)</SourceLine>
+   <SourceLine>if c="M" then </SourceLine>
+   <SourceLine>m=m+val(az)</SourceLine>
+   <SourceLine>aa1=ps+t9</SourceLine>
+   <SourceLine>bb1=max(0,aa1-ln)</SourceLine>
+   <SourceLine>rt=rt+bb1</SourceLine>
+   <SourceLine>lf=lf+max(0,t9-bb1)</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>if m&lt;L1 then continue </SourceLine>
+   <SourceLine>ssaa=val(az)</SourceLine>
+   <SourceLine>if c="S" then ss=ss+ssaa</SourceLine>
+   <SourceLine>if ss&lt;L2 then continue</SourceLine>
+   <SourceLine>if ax="S" and c="S" and ssaa&gt;vl and t10&gt;vl then continue </SourceLine>
+   <SourceLine>mq=val(nthfieldb(a,chr(9),2))</SourceLine>
+   <SourceLine>if bitwise.bitand(mq,256)&lt;&gt;0 then continue </SourceLine>
+   <SourceLine>f1=nthfieldb(a,chr(9),1)</SourceLine>
+   <SourceLine>if d1.haskey(f1) then </SourceLine>
+   <SourceLine>if ws1=0 then</SourceLine>
+   <SourceLine>print "Warning: non-unique read names.  This will almost certainly cause problems eg "+a</SourceLine>
+   <SourceLine>ws1=1</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>continue </SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>if lf&gt;rt then 'M......S</SourceLine>
+   <SourceLine>ch.append f3</SourceLine>
+   <SourceLine>pos.append nthfieldb(a,chr(9),4)</SourceLine>
+   <SourceLine>cig.append b1</SourceLine>
+   <SourceLine>if bitwise.bitand(mq,16)=0 then</SourceLine>
+   <SourceLine>st.append 1</SourceLine>
+   <SourceLine>else</SourceLine>
+   <SourceLine>st.append -1</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>nd.append 1</SourceLine>
+   <SourceLine>d1.value(f1)=UBound(cig)</SourceLine>
+   <SourceLine>continue</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>if  rt&gt;lf  then ' S....M</SourceLine>
+   <SourceLine>ch.append f3</SourceLine>
+   <SourceLine>pos.append nthfieldb(a,chr(9),4)</SourceLine>
+   <SourceLine>cig.append b1</SourceLine>
+   <SourceLine>nd.append -1</SourceLine>
+   <SourceLine>if bitwise.bitand(mq,16)=0 then</SourceLine>
+   <SourceLine>st.append 1</SourceLine>
+   <SourceLine>else</SourceLine>
+   <SourceLine>st.append -1</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>d1.value(f1)=UBound(cig)</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>wend</SourceLine>
+   <SourceLine>bs.close</SourceLine>
+   <SourceLine>print "Done with genomic.  Reads passing filter = "+str(ubound(cig))</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>f=GetFolderItem(args(2))</SourceLine>
+   <SourceLine>if not(f.exists) then</SourceLine>
+   <SourceLine>print "Could not open TE alignment file.  Please don't use soft links"</SourceLine>
+   <SourceLine>exit</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>bs=f.OpenAsBinaryFile(false)</SourceLine>
+   <SourceLine>if bs=Nil then </SourceLine>
+   <SourceLine>print "Could not read from TE alignment file - the file can be found but can't be opened"</SourceLine>
+   <SourceLine>exit</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>t.writeline " Scaffold"+chr(9)+"Raw_pos"+chr(9)+"TE_ID"+chr(9)+"Align_info"+chr(9)+"Final_position"+chr(9)+"TE_ID_score"'+chr(9)+"End"</SourceLine>
+   <SourceLine>ts = bs.Read(2097152, nil)</SourceLine>
+   <SourceLine>ar=ts.splitb(chr(10))</SourceLine>
+   <SourceLine>art=UBound(ar)-1</SourceLine>
+   <SourceLine>arc=0</SourceLine>
+   <SourceLine>while true</SourceLine>
+   <SourceLine>aa=ar(arc)</SourceLine>
+   <SourceLine>if leftb(aa,1)&lt;&gt;"@" then exit</SourceLine>
+   <SourceLine>arc=arc+1</SourceLine>
+   <SourceLine>if arc&gt;art then</SourceLine>
+   <SourceLine>if bs.EOF then exit</SourceLine>
+   <SourceLine>b=ar(art+1)</SourceLine>
+   <SourceLine>redim ar(-1)</SourceLine>
+   <SourceLine>ts = bs.Read(2097152, nil )</SourceLine>
+   <SourceLine>ar=ts.splitb(chr(10))</SourceLine>
+   <SourceLine>ar(0)=b+ar(0)</SourceLine>
+   <SourceLine>art=UBound(ar)-1</SourceLine>
+   <SourceLine>arc=0</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>wend</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>while true</SourceLine>
+   <SourceLine>a=aa</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>arc=arc+1</SourceLine>
+   <SourceLine>if arc&gt;art then</SourceLine>
+   <SourceLine>if bs.EOF then exit</SourceLine>
+   <SourceLine>b=ar(art+1)</SourceLine>
+   <SourceLine>redim ar(-1)</SourceLine>
+   <SourceLine>ts = bs.Read(2097152, nil )</SourceLine>
+   <SourceLine>ar=ts.splitb(chr(10))</SourceLine>
+   <SourceLine>ar(0)=b+ar(0)</SourceLine>
+   <SourceLine>art=UBound(ar)-1</SourceLine>
+   <SourceLine>arc=0</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>aa=ar(arc)</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>cc=nthfieldb(a,chr(9),3)</SourceLine>
+   <SourceLine>if cc&lt;&gt;"*" then</SourceLine>
+   <SourceLine>ed=nthfieldb(a,chr(9),6)</SourceLine>
+   <SourceLine>if instrb(ed,"S")=0 then continue</SourceLine>
+   <SourceLine>f1=nthfieldb(a,chr(9),1)</SourceLine>
+   <SourceLine>if d1.haskey(f1) then</SourceLine>
+   <SourceLine>redim cgs(-1)</SourceLine>
+   <SourceLine>b1=re.Replace(ed)</SourceLine>
+   <SourceLine>cgs=b1.splitb("_")</SourceLine>
+   <SourceLine>m=0</SourceLine>
+   <SourceLine>ss=0</SourceLine>
+   <SourceLine>for x=0 to UBound(cgs)-1</SourceLine>
+   <SourceLine>if val(cgs(x))&lt;5 then </SourceLine>
+   <SourceLine>cgs.remove x</SourceLine>
+   <SourceLine>x=x-1</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>next</SourceLine>
+   <SourceLine>if ubound(cgs)=0 then continue</SourceLine>
+   <SourceLine>ln=lenb(nthfieldb(a,chr(9),10))/2</SourceLine>
+   <SourceLine>n=UBound(cgs)-1</SourceLine>
+   <SourceLine>ps=0</SourceLine>
+   <SourceLine>lf=0</SourceLine>
+   <SourceLine>rt=0</SourceLine>
+   <SourceLine>for x=0 to n</SourceLine>
+   <SourceLine>ax=cgs(x)</SourceLine>
+   <SourceLine>t9=val(ax)</SourceLine>
+   <SourceLine>mt=right(ax,1)</SourceLine>
+   <SourceLine>if mt="M" then </SourceLine>
+   <SourceLine>m=m+t9</SourceLine>
+   <SourceLine>aa1=ps+t9</SourceLine>
+   <SourceLine>bb1=max(0,aa1-ln)</SourceLine>
+   <SourceLine>rt=rt+bb1</SourceLine>
+   <SourceLine>lf=lf+max(0,t9-bb1)</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>if mt="S" then </SourceLine>
+   <SourceLine>ss=ss+t9</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>ps=ps+t9</SourceLine>
+   <SourceLine>next</SourceLine>
+   <SourceLine>if ss&lt;L1 then continue </SourceLine>
+   <SourceLine>if nthfieldb(cgs(0),"@",2)="S" and nthfieldb(cgs(n),"@",2)="S" and val(cgs(0))&gt;vl and val(cgs(n))&gt;vl then continue</SourceLine>
+   <SourceLine>if m&gt;=L2 then </SourceLine>
+   <SourceLine>z=d1.value(f1)</SourceLine>
+   <SourceLine>if bitwise.bitand(val(nthfieldb(a,chr(9),2)),16)=0 then</SourceLine>
+   <SourceLine>nm=1</SourceLine>
+   <SourceLine>else</SourceLine>
+   <SourceLine>nm=-1</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>if lf&gt;rt then</SourceLine>
+   <SourceLine>nd2=1</SourceLine>
+   <SourceLine>else</SourceLine>
+   <SourceLine>nd2=-1</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>if st(z)*nd(z)&lt;&gt;nd2*nm then</SourceLine>
+   <SourceLine>d1.Remove(f1) 'don't repeatedly process the same genomic end through different TE models</SourceLine>
+   <SourceLine>if nthfieldb(NthFieldb(cig(z),"_",1),"@",2)="M" then</SourceLine>
+   <SourceLine>myoff=(val(pos(z))+val(NthFieldb(cig(z),"_",1)))-2</SourceLine>
+   <SourceLine>else</SourceLine>
+   <SourceLine>myoff=val(pos(z))-1</SourceLine>
+   <SourceLine>end</SourceLine>
+   <SourceLine>t.writeline ch(z)+chr(9)+format(val(pos(z))-1,"#")+chr(9)+nthfieldb(a,chr(9),3)+chr(9)+cig(z)+"/"+b1+"_"+str(st(z))+"_"+str(nm)+"/"+str(nd(z))+"_"+str(nd2)+chr(9)+format(myoff,"#")+chr(9)+str(m)'+chr(9)+ndi</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine>end if</SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine></SourceLine>
+   <SourceLine>wend</SourceLine>
+   <SourceLine>bs.close</SourceLine>
+   <SourceLine>t.close</SourceLine>
+   <SourceLine>print "Done with TE alignments. Check output file at "+g.ShellPath</SourceLine>
+   <SourceLine>End Function</SourceLine>
+  </ItemSource>
+ </HookInstance>
+ <PropertyVal Name="MenuBar">0</PropertyVal>
+ <ViewBehavior>
+ </ViewBehavior>
+</block>
+<block type="BuildAutomation" ID="178690047">
+ <ObjName>Build Automation</ObjName>
+ <ObjContainerID>0</ObjContainerID>
+</block>
+<block type="BuildStepsList" ID="1398243327">
+ <ObjName>Linux</ObjName>
+ <ObjContainerID>178690047</ObjContainerID>
+</block>
+<block type="BuildProjectStep" ID="914915327">
+ <ObjName>Build</ObjName>
+ <ObjContainerID>1398243327</ObjContainerID>
+</block>
+<block type="BuildStepsList" ID="121290751">
+ <ObjName>Mac OS X</ObjName>
+ <ObjContainerID>178690047</ObjContainerID>
+</block>
+<block type="BuildProjectStep" ID="126257151">
+ <ObjName>Build</ObjName>
+ <ObjContainerID>121290751</ObjContainerID>
+</block>
+<block type="BuildStepsList" ID="858855423">
+ <ObjName>Windows</ObjName>
+ <ObjContainerID>178690047</ObjContainerID>
+</block>
+<block type="BuildProjectStep" ID="1866934271">
+ <ObjName>Build</ObjName>
+ <ObjContainerID>858855423</ObjContainerID>
+</block>
+<block type="UIState" ID="0">
+ <WarningPreferences>
+  <ItemName>5</ItemName>
+  <ItemData>0</ItemData>
+  <ItemName>6</ItemName>
+  <ItemData>0</ItemData>
+  <ItemName>7</ItemName>
+  <ItemData>0</ItemData>
+  <ItemName>14</ItemName>
+  <ItemData>0</ItemData>
+ </WarningPreferences>
+ <StudioWindowState>
+  <EditBounds><Rect left="158" top="44" width="1753" height="1297"/></EditBounds>
+  <WindowMaximized>0</WindowMaximized>
+  <Editors>
+   <EditorCount>1</EditorCount>
+   <Editor>
+    <EditorIndex>0</EditorIndex>
+    <EditorLocation></EditorLocation>
+    <EditorPath></EditorPath>
+    <EditorPath></EditorPath>
+   </Editor>
+   <SelectedTab>0</SelectedTab>
+  </Editors>
+ </StudioWindowState>
+</block>
+</RBProject>
